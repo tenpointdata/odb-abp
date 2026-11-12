@@ -70,6 +70,7 @@
   "scripts": {
     "dist": "yarn install && NODE_ENV=production webpack  --progress --profile --colors",
     "build": "NODE_ENV=production webpack  --progress --profile --colors",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./test/unit/ts-resolve.mjs --test \"test/unit/**/*.spec.ts\"",
     "watch": "webpack-dev-server --hot --inline --progress --colors --watch-poll"
   },
   "devDependencies": {

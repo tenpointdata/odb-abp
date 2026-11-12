@@ -5,13 +5,15 @@ import "rxjs/add/operator/toPromise";
 import { API } from "../../../constants";
 import { Injectable } from "@angular/core";
 import { Headers } from "@angular/http";
-declare var angular: any;
+import type { EtlLaunchCommand, EtlSaveCommand } from "../../administration/etl/etl.types";
+declare var angular: angular.IAngularStatic;
 
+/** Responses are returned unvalidated as `unknown`; callers parse them (see etl.commands). */
 @Injectable()
 class EtlService {
   constructor(private http: Http) {}
 
-  launch(params) {
+  launch(params: EtlLaunchCommand): Promise<unknown> {
     let url = API + "etl/job";
     return this.http
       .post(url, params, this.getOptions())
@@ -21,7 +23,7 @@ class EtlService {
       });
   }
 
-  status() {
+  status(): Promise<unknown> {
     let url = API + "etl/status";
     return this.http
       .get(url, this.getOptions())
@@ -31,7 +33,7 @@ class EtlService {
       });
   }
 
-  saveConfiguration(params) {
+  saveConfiguration(params: EtlSaveCommand): Promise<unknown> {
     let url = API + "etl/save-config";
     return this.http
       .post(url, params, this.getOptions())
@@ -41,7 +43,7 @@ class EtlService {
       });
   }
 
-  initDatabase2Configs() {
+  initDatabase2Configs(): Promise<unknown> {
     let url = API + "etl/list-configs";
     return this.http
       .post(url, null, this.getOptions())
