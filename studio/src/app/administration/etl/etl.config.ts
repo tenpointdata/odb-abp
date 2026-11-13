@@ -37,7 +37,7 @@ export function defaultParams(schema: ModuleSchema): ModuleParams {
   const params: ModuleParams = {};
   for (const name of Object.keys(schema)) {
     const spec = schema[name];
-    params[name] = spec.object ? [] : cloneValue(spec.value);
+    params[name] = spec.object === true ? [] : cloneValue(spec.value);
   }
   return params;
 }
