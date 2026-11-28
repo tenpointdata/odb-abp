@@ -1,5 +1,7 @@
 # Handoff
 
+Last updated: 2026-11-28, by Codex
+
 ## Handoff policy
 
 Any repository you work in must stay in a state where another agent (Claude, Codex, Gemini, Antigravity, or a human) can pick up the work cold, with no access to this conversation. Two things make that true, and you maintain both:
