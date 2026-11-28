@@ -1431,8 +1431,10 @@ class EtlComponent implements OnDestroy {
     this.jobRunning = true;
     this.etlService.launch(executionParams).then(() => {
       this.status();
-    }).catch(function (error) {
-      alert("Error during migration!")
+    }).catch((error) => {
+      this.jobRunning = false;
+      this.step = 3;
+      this.notification.push({content: error.json(), error: true, autoHide: true});
     });
   }
 

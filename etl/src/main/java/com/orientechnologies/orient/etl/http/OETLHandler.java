@@ -84,7 +84,7 @@ public class OETLHandler {
     // fetching the server orientdb home and updating coherently the target database URL if we have
     // an orientdb loader
     String outOrientGraphUri = server.getDatabaseDirectory() + outDBName;
-    String dbURL = protocol + ":" + outOrientGraphUri;
+    String dbURL = databaseUrl(protocol, outOrientGraphUri);
     ODocument loader = migrationConfig.field("loader");
     if (loader.field("orientdb") != null) {
       ((ODocument) loader.field("orientdb")).field("dbURL", dbURL);
@@ -96,6 +96,11 @@ public class OETLHandler {
 
     OMigrationConfigManager.writeConfigurationInTargetDB(
         migrationConfig, outOrientGraphUri, configName);
+  }
+
+  static String databaseUrl(String protocol, String databasePath) {
+    String selectedProtocol = protocol == null ? "plocal" : protocol;
+    return selectedProtocol + ":" + databasePath;
   }
 
   public ODocument listConfigurations(OServer server) throws Exception {

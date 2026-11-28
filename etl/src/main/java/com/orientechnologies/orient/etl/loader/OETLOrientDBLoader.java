@@ -423,7 +423,11 @@ public class OETLOrientDBLoader extends OETLAbstractLoader {
 
     if ("memory".equalsIgnoreCase(kind)) {
 
-      orient = context.getOrientDB("embedded:" + dbCtx, dbUser, dbPassword);
+      int separator = dbCtx.lastIndexOf('/');
+      String databaseName = separator >= 0 ? dbCtx.substring(separator + 1) : dbCtx;
+      String contextPath = separator >= 0 ? dbCtx.substring(0, separator) : dbCtx;
+      orient = context.getOrientDB("embedded:" + contextPath, dbUser, dbPassword);
+      dbCtx = databaseName;
       if (orient.exists(dbCtx) && dbAutoDropIfExists) {
         orient.drop(dbCtx);
       }

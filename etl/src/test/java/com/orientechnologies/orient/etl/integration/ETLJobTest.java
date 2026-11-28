@@ -10,6 +10,8 @@ import com.orientechnologies.orient.etl.http.OETLJob;
 import com.orientechnologies.orient.etl.http.OETLListener;
 import com.orientechnologies.orient.server.OServer;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.concurrent.CountDownLatch;
@@ -36,7 +38,7 @@ public class ETLJobTest {
   @Rule public TestName name = new TestName();
 
   @Test
-  public void shouldLoadWithHandler() throws InterruptedException {
+  public void shouldLoadWithHandler() throws Exception {
 
     CountDownLatch latch = new CountDownLatch(1);
     OETLHandler handler =
@@ -72,6 +74,7 @@ public class ETLJobTest {
             .field("jsonConfig", json)
             .field("logLevel", 2)
             .field("outDBName", name.getMethodName())
+            .field("protocol", "memory")
             .field("configName", name.getMethodName());
     handler.executeImport(cfg, server0);
 
@@ -79,12 +82,40 @@ public class ETLJobTest {
 
     Assert.assertEquals(1, jobs.size());
 
-    latch.await(10000, TimeUnit.MILLISECONDS);
+    Assert.assertTrue("ETL job did not finish", latch.await(30, TimeUnit.SECONDS));
+
+    String savedConfig =
+        new String(
+            Files.readAllBytes(
+                Paths.get(
+                    server0.getDatabaseDirectory(),
+                    name.getMethodName(),
+                    "etl-config",
+                    name.getMethodName() + ".json")),
+            StandardCharsets.UTF_8);
+    ODocument saved = new ODocument().fromJSON(savedConfig, "noMap");
+    ODocument loader = saved.field("loader");
+    ODocument orientdb = loader.field("orientdb");
+    assertThat((String) orientdb.field("dbURL"))
+        .isEqualTo("memory:" + server0.getDatabaseDirectory() + name.getMethodName());
 
     ODatabaseSession session = server0.getContext().open(name.getMethodName(), "admin", "admin");
 
     assertThat(session.countClass("Person")).isEqualTo(1);
     session.close();
+  }
+
+  @Test
+  public void shouldRejectUnsupportedLogLoaderBeforeStartingJob() {
+    OETLHandler handler = new OETLHandler();
+    ODocument cfg = new ODocument().field("jsonConfig", "{loader: {log: {}}}");
+    try {
+      handler.executeImport(cfg, server0);
+      Assert.fail("Expected a clear validation error");
+    } catch (IllegalArgumentException e) {
+      assertThat(e.getMessage()).contains("log loader", "not supported");
+    }
+    assertThat((Collection<?>) handler.status().field("jobs")).isEmpty();
   }
 
   @After
@@ -99,7 +130,9 @@ public class ETLJobTest {
             + File.separator
             + "etl-config";
     OFileUtils.deleteRecursively(Paths.get(buildDirectory).toFile());
-    server0.dropDatabase(name.getMethodName());
+    if (server0.getContext().exists(name.getMethodName())) {
+      server0.dropDatabase(name.getMethodName());
+    }
     server0.shutdown();
   }
 }

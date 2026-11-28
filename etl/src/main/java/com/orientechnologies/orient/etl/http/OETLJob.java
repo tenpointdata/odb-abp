@@ -49,8 +49,11 @@ public class OETLJob implements Runnable {
 
     // fetching the server orientdb home and updating coherently the target database URL
     String outOrientGraphUri = this.currentServerInstance.getDatabaseDirectory() + outDBName;
-    String dbURL = "plocal:" + outOrientGraphUri;
-    ((ODocument) ((ODocument) jsonConfig.field("loader")).field("orientdb")).field("dbURL", dbURL);
+    ODocument loader = jsonConfig.field("loader");
+    ODocument orientdb = loader.field("orientdb");
+    if (orientdb != null) {
+      orientdb.field("dbURL", OETLHandler.databaseUrl(cfg.field("protocol"), outOrientGraphUri));
+    }
 
     status = Status.RUNNING;
     this.messageHandler = new OETLMessageHandler(this.stream, logLevel);
@@ -87,7 +90,13 @@ public class OETLJob implements Runnable {
     }
   }
 
-  public void validate() {}
+  public void validate() {
+    ODocument jsonConfig = new ODocument().fromJSON((String) cfg.field("jsonConfig"), "noMap");
+    ODocument loader = jsonConfig.field("loader");
+    if (loader != null && loader.containsField("log")) {
+      throw new IllegalArgumentException("The log loader is not supported by the ETL engine.");
+    }
+  }
 
   /**
    * Single Job Status
