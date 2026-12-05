@@ -1,0 +1,64 @@
+<div id="panelPlaceholder" class="etl-panel"></div>
+
+<!-- Advanced configurations. The parameters are taken from the prototypes to avoid unknown/missing parameters during restore -->
+<div id="extractorOptions" style="display:none">
+  <etl-module-params [module]="workflow.extractorType" [params]="extractorModule" [scope]="'extractor'"
+                     [schema]="schemaOf('extractors', workflow.extractorType)" [hints]="hints.extractor"
+                     [title]="(workflow.extractorType || '').toUpperCase() + ' EXTRACTOR OPTIONS'"></etl-module-params>
+  <br><br>
+  <div class="col-md-12 text-center">
+    <div class="btn-group">
+      <button id="deleteExtractor" type="button" class="btn btn-xs btn-danger" style="border-radius: 40px;" (click)="deleteExtractor.emit()">Delete Extractor</button>
+    </div>
+  </div>
+</div>
+
+<div id="transformerOptions" style="display:none">
+  <etl-module-params [module]="transformerType" [params]="transformerModule" [scope]="'transformer'" [multiline]="true"
+                     [schema]="schemaOf('transformerCatalog', transformerType)" [hints]="hints.transformer"
+                     [title]="(transformerType || '').toUpperCase() + ' TRANSFORMER OPTIONS'"></etl-module-params>
+  <br><br>
+  <div class="col-md-12 text-center">
+    <div class="btn-group">
+      <button id="deleteTransformer" type="button" class="btn btn-xs btn-danger" style="border-radius: 40px;" (click)="deleteTransformer.emit()">Delete Transformer</button>
+    </div>
+  </div>
+</div>
+
+<div id="loaderOptions" style="display:none">
+  <etl-module-params [module]="workflow.loaderType" [params]="loaderModule" [scope]="'loader'" [skip]="['dbURL']" [hasContent]="isOrientDbLoader"
+                     [schema]="schemaOf('loaders', workflow.loaderType)" [hints]="hints.loader"
+                     [title]="(workflow.loaderType || '').toUpperCase() + ' LOADER OPTIONS'">
+    <div *ngIf="isOrientDbLoader">
+      <button type="button" class="btn btn-trasparent" data-toggle="popover" data-html="true"
+              [attr.data-content]="hints.loader.connectionProtocol"><i class="fa fa-question-circle"></i>
+      </button>
+      <label>&emsp;CONNECTION PROTOCOL <b style="color:red;">*</b></label>
+      <select class="form-control" [(ngModel)]="workflow.protocol" name="protocol" required>
+        <option *ngFor="let protocol of protocols" [value]="protocol">{{protocol}}</option>
+      </select>
+    </div>
+    <div *ngIf="isOrientDbLoader">
+      <button type="button" class="btn btn-trasparent" data-toggle="popover" data-html="true"
+              [attr.data-content]="hints.targetDBURLHint"><i class="fa fa-question-circle"></i>
+      </button>
+      <label>&emsp;DATABASE NAME <b style="color:red;">*</b></label>
+      <input type="text" id="outDBName" class="form-control" name="outDBName" [(ngModel)]="workflow.outDBName"
+             placeholder="Database Name" required/>
+    </div>
+    <br>
+  </etl-module-params>
+
+  <div *ngFor="let list of loaderLists">
+    <etl-object-params [list]="list" [mandatory]="true" [schema]="entrySchema(list)" [entries]="entries(list)"
+                       [draft]="workflow.drafts[list]" [ready]="workflow.isDraftComplete(list)" [hints]="hints.loader"
+                       (add)="addTo.emit(list)" (removeLast)="removeLast.emit(list)"></etl-object-params>
+    <br>
+  </div>
+  <br><br>
+  <div class="col-md-12 text-center">
+    <div class="btn-group">
+      <button id="deleteLoader" type="button" class="btn btn-xs btn-danger" style="border-radius: 40px;" (click)="deleteLoader.emit()">Delete Loader</button>
+    </div>
+  </div>
+</div>

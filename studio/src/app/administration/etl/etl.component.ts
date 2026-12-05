@@ -3,7 +3,6 @@ import {downgradeComponent} from "@angular/upgrade/static";
 import {EtlService} from "../../core/services";
 import {NotificationService} from "../../core/services/notification.service";
 import {AgentService} from "../../core/services/agent.service";
-import {ObjectKeysPipe} from "../../core/pipes";
 import type {
   ConnectionProtocol, EtlJobInfo, EtlModule, EtlRunConfig, EtlStep, ModuleCatalog, ModuleParams,
   ModuleSchema, SavedConfigurations, SourceConfig, SourceForm
@@ -54,7 +53,7 @@ class EtlComponent implements AfterViewChecked, OnDestroy {
   private destroyed = false;
 
   constructor(private agentService: AgentService, private etlService: EtlService, private notification: NotificationService,
-              private zone: NgZone, public objectKeys: ObjectKeysPipe) {
+              private zone: NgZone) {
     this.initDatabase2Configs();
   }
 
@@ -70,8 +69,6 @@ class EtlComponent implements AfterViewChecked, OnDestroy {
   set configName(name: string) { this.workflow.configName = name; }
   get outDBName(): string | undefined { return this.workflow.outDBName; }
   set outDBName(name: string | undefined) { this.workflow.outDBName = name; }
-  get connectionProtocol(): ConnectionProtocol { return this.workflow.protocol; }
-  set connectionProtocol(protocol: ConnectionProtocol) { this.workflow.protocol = protocol; }
 
   get config(): EtlRunConfig { return this.workflow.config; }
   get source(): SourceConfig | undefined { return this.workflow.source; }
@@ -86,23 +83,13 @@ class EtlComponent implements AfterViewChecked, OnDestroy {
   get indexes(): ModuleParams | undefined { return this.workflow.drafts.indexes; }
 
   get ready(): boolean { return this.workflow.canRun(); }
-  get classReady(): boolean { return this.workflow.isDraftComplete("classes"); }
-  get indexReady(): boolean { return this.workflow.isDraftComplete("indexes"); }
-
-  /** Readiness is derived from the state on every check; kept because the template calls it. */
-  readyForExecution(): void {}
-  subReadyForExecution(): void {}
 
   getStep(): EtlStep {
     return this.workflow.step;
   }
 
-  getTransformerType(transformer: EtlModule | undefined): string | undefined {
-    return this.workflow.transformerType(transformer);
-  }
-
-  separeCaps(name: string): string {
-    return name.split(/(?=[A-Z])/).join(" ");
+  configDatabases(): string[] {
+    return Object.keys(this.configsInfo);
   }
 
   configsFound(): boolean {
@@ -311,9 +298,10 @@ class EtlComponent implements AfterViewChecked, OnDestroy {
     this.jobRunning = true;
     this.etlService.launch(command).then(() => {
       this.status();
-    }).catch(() => {
+    }).catch((error) => {
       this.jobRunning = false;
-      alert("Error during migration!");
+      this.workflow.step = 3;
+      this.notification.push({content: describeError(error, "Error during migration!"), error: true, autoHide: true});
     });
   }
 

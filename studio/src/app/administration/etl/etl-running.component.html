@@ -1,0 +1,36 @@
+<div class="stepThree">
+  <h4>
+    <div class="row">
+      <div class="col-md-6">
+        <span>&nbsp;&nbsp;&nbsp;Migration to OrientDB</span>
+      </div>
+    </div>
+  </h4><br/><br/>
+
+  <div class="row ">
+    <div class="col-md-10" *ngIf="job.cfg">
+      <div class="studio-well-tips-sm col-md-6">
+        <h5><span class="tab"><b> Status</b>: {{ job.status }}</span></h5>
+        <h5>
+          <span *ngIf="source?.file" class="tab"><b>From File</b>: {{ source?.file?.path }}</span>
+          <span *ngIf="source?.http" class="tab"><b>From HTTP URL</b>: {{ source?.http?.url }}</span>
+          <span *ngIf="!source && extractor?.jdbc" class="tab"><b>From JDBC</b>: {{ extractor?.jdbc?.url }}</span>
+        </h5>
+        <h5>
+          <span class="tab"><b>To</b>: {{job.cfg.protocol}}:$ORIENTDB_HOME/databases/{{job.cfg.outDBName}}</span>
+        </h5>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="btn-group">
+        <button type="button" class="btn btn-md btn-primary" (click)="newMigration.emit()" [disabled]="jobRunning">New Migration</button>
+      </div>
+    </div>
+  </div>
+  <div class="row row-space-2x">
+    <div class="col-md-12">
+      <textarea #logArea class="form-control" id="logArea" name="logArea" [(ngModel)]="job.log"
+                rows="15" readonly style="height: 400px;"></textarea>
+    </div>
+  </div>
+</div>
